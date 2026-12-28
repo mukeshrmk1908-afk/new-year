@@ -1,0 +1,740 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#170f2b">
+  <meta name="description" content="A little New Year surprise, made with love.">
+  <title>A Little New Year Surprise</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #fff8fc;
+      --muted: #e4d7e9;
+      --pink: #ffb8d2;
+      --rose: #ee8db8;
+      --violet: #c6a9ff;
+      --glass: rgba(36, 24, 55, .55);
+      --serif: Georgia, "Times New Roman", serif;
+      --script: "Apple Chancery", "Segoe Script", cursive;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { width: 100%; min-width: 320px; min-height: 100%; margin: 0; }
+
+    body {
+      min-height: 100svh;
+      overflow: hidden;
+      color: var(--ink);
+      font-family: var(--sans);
+      background: #170f2b;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button { font: inherit; }
+
+    .scene {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      width: 100%;
+      min-height: 100svh;
+      place-items: center;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 18% 18%, rgba(201, 125, 185, .19), transparent 37%),
+        radial-gradient(ellipse at 84% 78%, rgba(115, 86, 169, .24), transparent 42%),
+        linear-gradient(135deg, #21152f 0%, #301b3c 47%, #171329 100%);
+      transition: background 1.1s ease;
+    }
+
+    .scene[data-page="1"] {
+      background:
+        radial-gradient(ellipse at 52% 43%, rgba(227, 139, 182, .25), transparent 34%),
+        radial-gradient(ellipse at 10% 85%, rgba(131, 98, 171, .18), transparent 42%),
+        linear-gradient(140deg, #21142f, #36203e 54%, #171329);
+    }
+
+    .scene[data-page="2"] {
+      background:
+        radial-gradient(ellipse at 85% 20%, rgba(190, 130, 195, .2), transparent 38%),
+        radial-gradient(ellipse at 18% 78%, rgba(238, 141, 184, .15), transparent 42%),
+        linear-gradient(135deg, #20162f, #382039 52%, #19142e);
+    }
+
+    .scene[data-page="3"] {
+      background:
+        radial-gradient(ellipse at 50% 45%, rgba(100, 79, 156, .2), transparent 45%),
+        linear-gradient(155deg, #111329, #25183a 55%, #351b3d);
+    }
+
+    .scene[data-page="4"] {
+      background:
+        radial-gradient(ellipse at 50% 50%, rgba(234, 133, 178, .2), transparent 40%),
+        radial-gradient(ellipse at 8% 12%, rgba(161, 119, 190, .16), transparent 38%),
+        linear-gradient(145deg, #21142e, #351c3c 50%, #181329);
+    }
+
+    .scene::before, .scene::after {
+      position: absolute;
+      z-index: -1;
+      width: min(66vw, 680px);
+      aspect-ratio: 1;
+      border: 1px solid rgba(255, 218, 237, .09);
+      border-radius: 50%;
+      content: "";
+      pointer-events: none;
+    }
+
+    .scene::before { transform: translate(-43%, -34%) scale(.78); }
+    .scene::after { transform: translate(51%, 42%) scale(1.13); }
+
+    .grain {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      opacity: .14;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.17'/%3E%3C/svg%3E");
+    }
+
+    .starfield, .fireworks {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .starfield { opacity: .85; }
+    .fireworks { z-index: 0; opacity: 0; transition: opacity .7s ease; }
+    .scene[data-page="3"] .fireworks { opacity: 1; }
+
+    .edge-heart {
+      position: absolute;
+      z-index: 0;
+      color: rgba(255, 192, 218, .68);
+      filter: drop-shadow(0 0 13px rgba(255, 135, 192, .7));
+      pointer-events: none;
+      animation: drift 8s ease-in-out infinite;
+    }
+
+    .heart-one { left: 9%; top: 24%; font-size: 19px; animation-delay: -3s; }
+    .heart-two { right: 12%; top: 19%; font-size: 13px; animation-delay: -5s; }
+    .heart-three { right: 8%; bottom: 23%; font-size: 22px; animation-delay: -1.5s; }
+    .heart-four { left: 14%; bottom: 17%; font-size: 12px; animation-delay: -6s; }
+
+    .topbar {
+      position: absolute;
+      z-index: 3;
+      top: max(25px, env(safe-area-inset-top));
+      right: max(30px, env(safe-area-inset-right));
+      left: max(30px, env(safe-area-inset-left));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .wordmark {
+      color: rgba(255, 239, 248, .76);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+
+    .audio-toggle {
+      display: inline-flex;
+      min-height: 40px;
+      align-items: center;
+      gap: 9px;
+      padding: 0 14px;
+      border: 1px solid rgba(255, 229, 244, .2);
+      border-radius: 99px;
+      color: var(--ink);
+      text-decoration: none;
+      background: rgba(255, 255, 255, .055);
+      cursor: pointer;
+      transition: border-color .2s ease, background .2s ease, transform .2s ease;
+    }
+
+    .audio-toggle:hover { transform: translateY(-2px); border-color: rgba(255, 204, 229, .55); background: rgba(255, 255, 255, .1); }
+    .audio-toggle:focus-visible, .next-button:focus-visible, .replay-button:focus-visible { outline: 2px solid #ffd1e5; outline-offset: 4px; }
+    .audio-icon { width: 15px; color: var(--pink); font-size: 14px; text-align: center; }
+    .audio-label { font-size: 11px; letter-spacing: .04em; }
+
+    .progress {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .progress-dot {
+      width: 6px;
+      height: 6px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(255, 238, 248, .27);
+      cursor: pointer;
+      transition: width .4s ease, border-radius .4s ease, background .4s ease, box-shadow .4s ease;
+    }
+
+    .progress-dot[aria-current="step"] {
+      width: 23px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #f8a9ca, #d6b7ff);
+      box-shadow: 0 0 12px rgba(240, 156, 205, .42);
+    }
+
+    .content {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      width: min(760px, calc(100% - 44px));
+      max-height: calc(100svh - 120px);
+      justify-items: center;
+      align-content: center;
+      padding: 68px 0 76px;
+      text-align: center;
+    }
+
+    .page {
+      display: none;
+      width: 100%;
+      justify-items: center;
+      align-content: center;
+      animation: appear .85s cubic-bezier(.2, .8, .2, 1) both;
+    }
+
+    .page.active { display: grid; }
+
+    .eyebrow {
+      margin: 0 0 18px;
+      color: #f3bdd5;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .25em;
+      text-transform: uppercase;
+    }
+
+    h1, h2 {
+      margin: 0;
+      font-family: var(--serif);
+      font-weight: 500;
+      letter-spacing: -.035em;
+      text-wrap: balance;
+    }
+
+    h1 { font-size: clamp(43px, 7.7vw, 76px); line-height: 1.08; }
+    h2 { font-size: clamp(34px, 5.2vw, 52px); line-height: 1.13; }
+    .italic { color: #ffd2e4; font-style: italic; }
+
+    .intro, .letter, .wish-copy, .closing-copy {
+      color: var(--muted);
+      font-size: clamp(13px, 1.7vw, 15px);
+      font-weight: 400;
+      line-height: 1.85;
+      text-wrap: pretty;
+    }
+
+    .intro { max-width: 500px; margin: 16px 0 0; }
+
+    .hero-heart {
+      position: relative;
+      display: grid;
+      width: 92px;
+      height: 92px;
+      margin: 25px 0 26px;
+      place-items: center;
+      color: #ffd0e3;
+      font-size: 49px;
+      line-height: 1;
+      text-shadow: 0 0 13px rgba(255, 176, 210, .85), 0 0 45px rgba(243, 131, 184, .48);
+      animation: heartbeat 2.2s ease-in-out infinite;
+    }
+
+    .hero-heart::before, .hero-heart::after {
+      position: absolute;
+      inset: 8px;
+      border: 1px solid rgba(255, 210, 230, .17);
+      border-radius: 50%;
+      content: "";
+      animation: ripple 3.2s ease-out infinite;
+    }
+
+    .hero-heart::after { animation-delay: 1.6s; }
+
+    .next-button, .replay-button {
+      display: inline-flex;
+      min-height: 54px;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 0 25px;
+      border: 1px solid rgba(255, 236, 246, .37);
+      border-radius: 99px;
+      color: #fff9fd;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: .015em;
+      background: linear-gradient(110deg, rgba(226, 130, 177, .84), rgba(151, 117, 194, .86));
+      box-shadow: 0 8px 30px rgba(198, 115, 171, .2), inset 0 1px rgba(255, 255, 255, .23);
+      cursor: pointer;
+      transition: transform .25s ease, box-shadow .25s ease, filter .25s ease;
+    }
+
+    .next-button:hover, .replay-button:hover {
+      transform: translateY(-3px);
+      filter: brightness(1.09);
+      box-shadow: 0 12px 36px rgba(213, 122, 184, .36), inset 0 1px rgba(255, 255, 255, .28);
+    }
+
+    .button-arrow { font-size: 17px; transition: transform .25s ease; }
+    .next-button:hover .button-arrow { transform: translateX(4px); }
+
+    .letter-card, .wish-card, .final-card {
+      position: relative;
+      width: min(660px, 100%);
+      padding: clamp(24px, 4vw, 40px) clamp(23px, 5vw, 49px);
+      border: 1px solid rgba(255, 225, 242, .16);
+      border-radius: 26px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, .025));
+      box-shadow: 0 24px 80px rgba(10, 7, 24, .18), inset 0 1px rgba(255, 255, 255, .08);
+      backdrop-filter: blur(12px);
+    }
+
+    .letter-card::before, .wish-card::before, .final-card::before {
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      width: 35px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 191, 220, .8), transparent);
+      content: "";
+      transform: translateX(-50%);
+    }
+
+    .letter-card h2 { margin: 0 0 16px; }
+    .letter { margin: 0; }
+    .letter p { margin: 0 0 10px; }
+    .letter p:last-child { margin-bottom: 0; }
+    .signature { color: #ffd2e4; font-family: var(--script); font-size: 18px; font-style: italic; }
+    .page-two .next-button, .page-three .next-button, .page-four .replay-button { margin-top: 21px; }
+
+    .page-three h2 { max-width: 680px; }
+    .wish-card { margin-top: 19px; padding-top: 26px; padding-bottom: 26px; }
+    .wish-copy { margin: 0; font-size: clamp(12px, 1.55vw, 14px); line-height: 1.72; }
+    .wish-copy p { margin: 0 0 9px; }
+    .wish-copy p:last-child { margin: 0; }
+    .quote {
+      width: min(560px, 100%);
+      margin: 18px auto 0;
+      padding: 12px 18px;
+      border-left: 1px solid rgba(255, 186, 218, .72);
+      color: #ffe2ee;
+      font-family: var(--serif);
+      font-size: clamp(17px, 2.5vw, 22px);
+      font-style: italic;
+      line-height: 1.5;
+      text-align: left;
+      background: linear-gradient(90deg, rgba(255, 190, 222, .08), transparent);
+    }
+
+    .page-four .eyebrow { margin-bottom: 12px; }
+    .final-card { width: min(630px, 100%); padding-top: 25px; padding-bottom: 25px; }
+    .closing-copy { margin: 0; font-size: clamp(12px, 1.55vw, 14px); line-height: 1.72; }
+    .closing-copy p { margin: 0 0 8px; }
+    .closing-copy .emphasis { margin: 12px 0 6px; color: #f6c1d9; font-size: 11px; font-weight: 600; letter-spacing: .17em; }
+    .love-declaration {
+      display: block;
+      margin: 5px 0 10px;
+      color: #ffe1ef;
+      font-family: var(--serif);
+      font-size: clamp(26px, 5.1vw, 42px);
+      font-weight: 600;
+      letter-spacing: .01em;
+      line-height: 1.2;
+      text-shadow: 0 0 12px rgba(255, 163, 206, .78), 0 0 38px rgba(234, 126, 181, .54);
+      animation: declaration-glow 2.6s ease-in-out infinite;
+    }
+    .closing-copy .last-line { margin: 10px 0 0; color: #f8d8e7; font-family: var(--script); font-size: 15px; font-style: italic; }
+
+    .bottom-note {
+      position: absolute;
+      z-index: 2;
+      right: 20px;
+      bottom: max(22px, env(safe-area-inset-bottom));
+      left: 20px;
+      color: rgba(245, 224, 238, .47);
+      font-size: 10px;
+      letter-spacing: .11em;
+      text-align: center;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      8% { transform: scale(1.11); }
+      16% { transform: scale(1); }
+      25% { transform: scale(1.07); }
+      34% { transform: scale(1); }
+    }
+
+    @keyframes ripple {
+      0% { opacity: .65; transform: scale(.72); }
+      100% { opacity: 0; transform: scale(1.55); }
+    }
+
+    @keyframes drift {
+      0%, 100% { transform: translate3d(0, 0, 0) rotate(-8deg); }
+      50% { transform: translate3d(4px, -15px, 0) rotate(8deg); }
+    }
+
+    @keyframes appear {
+      from { opacity: 0; transform: translateY(13px) scale(.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes declaration-glow {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.24); }
+    }
+
+    @media (max-width: 600px) {
+      .topbar { top: max(17px, env(safe-area-inset-top)); right: 18px; left: 18px; }
+      .wordmark { font-size: 9px; letter-spacing: .15em; }
+      .audio-toggle { min-height: 37px; gap: 7px; padding: 0 10px; }
+      .audio-label { font-size: 10px; }
+      .progress { gap: 6px; }
+      .progress-dot { width: 5px; height: 5px; }
+      .progress-dot[aria-current="step"] { width: 18px; }
+      .content { width: min(100% - 34px, 540px); max-height: calc(100svh - 92px); padding: 58px 0 48px; }
+      .intro { max-width: 380px; }
+      .hero-heart { width: 77px; height: 77px; margin: 20px 0 23px; font-size: 42px; }
+      .letter-card, .wish-card, .final-card { border-radius: 21px; }
+      .letter-card { padding: 29px 23px 24px; }
+      .letter { font-size: 13px; line-height: 1.68; }
+      .letter p { margin-bottom: 8px; }
+      .page-two .next-button, .page-three .next-button, .page-four .replay-button { margin-top: 15px; }
+      .wish-card { margin-top: 15px; padding: 25px 21px 20px; }
+      .wish-copy { font-size: 12px; line-height: 1.57; }
+      .wish-copy p { margin-bottom: 7px; }
+      .quote { margin-top: 13px; padding: 9px 13px; font-size: 17px; }
+      .final-card { padding: 25px 21px 21px; }
+      .closing-copy { font-size: 12px; line-height: 1.57; }
+      .closing-copy p { margin-bottom: 6px; }
+      .closing-copy .emphasis { margin: 8px 0 5px; font-size: 10px; }
+      .love-declaration { margin: 4px 0 7px; font-size: clamp(24px, 7vw, 35px); }
+      .closing-copy .last-line { margin-top: 8px; font-size: 14px; }
+      .next-button, .replay-button { min-height: 49px; padding: 0 20px; font-size: 12px; }
+      .heart-one { left: 5%; top: 23%; }
+      .heart-two { right: 6%; top: 20%; }
+      .heart-three { right: 5%; bottom: 18%; }
+      .heart-four { left: 7%; bottom: 17%; }
+    }
+
+    @media (max-height: 700px) and (min-width: 601px) {
+      .content { max-height: calc(100svh - 95px); padding: 52px 0 55px; }
+      .letter-card, .wish-card, .final-card { padding-top: 24px; padding-bottom: 22px; }
+      .letter { line-height: 1.62; }
+      .wish-copy { line-height: 1.56; }
+      .closing-copy { line-height: 1.56; }
+      .page-two .next-button, .page-three .next-button, .page-four .replay-button { margin-top: 14px; }
+    }
+
+    @media (max-height: 620px) {
+      .bottom-note { display: none; }
+      .content { max-height: calc(100svh - 72px); padding: 48px 0 18px; }
+      .page-two .letter-card, .page-three .wish-card, .page-four .final-card { padding: 20px; }
+      .letter, .wish-copy, .closing-copy { font-size: 11px; line-height: 1.48; }
+      .letter-card h2 { margin-bottom: 9px; }
+      .wish-card { margin-top: 10px; }
+      .quote { margin-top: 9px; font-size: 16px; }
+      .page-two .next-button, .page-three .next-button, .page-four .replay-button { min-height: 43px; margin-top: 10px; }
+      .page-four .love-declaration { font-size: 28px; }
+    }
+
+    @media (max-height: 620px) and (max-width: 600px) {
+      .content { max-height: calc(100svh - 60px); padding: 38px 0 12px; }
+      .page-three .eyebrow, .page-four .eyebrow { margin-bottom: 8px; }
+      .page-three h2, .page-four h2 { font-size: 29px; }
+      .page-three .wish-card { margin-top: 9px; padding: 14px 15px 13px; }
+      .page-three .wish-copy, .page-four .closing-copy { font-size: 10px; line-height: 1.35; }
+      .page-three .wish-copy p, .page-four .closing-copy p { margin-bottom: 4px; }
+      .page-three .quote { margin-top: 8px; padding: 6px 9px; font-size: 14px; line-height: 1.35; }
+      .page-four .final-card { padding: 14px 16px; }
+      .page-four .closing-copy .emphasis { margin: 6px 0 3px; font-size: 9px; }
+      .page-four .love-declaration { margin: 3px 0 5px; font-size: 23px; }
+      .page-four .closing-copy .last-line { margin-top: 6px; font-size: 12px; }
+      .page-three .next-button, .page-four .replay-button { margin-top: 8px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="scene" data-page="0" aria-label="A New Year love letter">
+    <div class="grain" aria-hidden="true"></div>
+    <canvas class="starfield" aria-hidden="true"></canvas>
+    <canvas class="fireworks" aria-hidden="true"></canvas>
+    <span class="edge-heart heart-one" aria-hidden="true">♥</span>
+    <span class="edge-heart heart-two" aria-hidden="true">✦</span>
+    <span class="edge-heart heart-three" aria-hidden="true">♥</span>
+    <span class="edge-heart heart-four" aria-hidden="true">✧</span>
+
+    <header class="topbar">
+      <span class="wordmark">a little something, with love</span>
+      <div class="progress" role="group" aria-label="Surprise page">
+        <button class="progress-dot" type="button" aria-label="Page 1" aria-current="step"></button>
+        <button class="progress-dot" type="button" aria-label="Page 2"></button>
+        <button class="progress-dot" type="button" aria-label="Page 3"></button>
+        <button class="progress-dot" type="button" aria-label="Page 4"></button>
+      </div>
+      <button class="audio-toggle" type="button" aria-pressed="false" aria-label="Play I Think They Call This Love">
+        <span class="audio-icon" aria-hidden="true">♫</span>
+        <span class="audio-label">Play song</span>
+      </button>
+    </header>
+    <audio class="background-audio" preload="none" loop src="assets/i-think-they-call-this-love.mp3"></audio>
+
+    <div class="content" aria-live="polite">
+      <section class="page page-one active" aria-labelledby="welcome-title">
+        <p class="eyebrow">a little New Year's Eve surprise</p>
+        <h1 id="welcome-title">Hello Papaaa! <span class="italic">♥</span></h1>
+        <p class="intro">I have something special for you...<br>Before we step into another beautiful year, I want you to know how special you are to me. I've created a little surprise just for you.</p>
+        <div class="hero-heart" aria-hidden="true">♥</div>
+        <button class="next-button" type="button" data-next="1">Open Your Surprise <span aria-hidden="true">💗</span><span class="button-arrow" aria-hidden="true">→</span></button>
+      </section>
+
+      <section class="page page-two" aria-labelledby="greeting-title" aria-hidden="true">
+        <article class="letter-card">
+          <p class="eyebrow">a note from my heart</p>
+          <h2 id="greeting-title">To My <span class="italic">Whole Life...</span></h2>
+          <div class="letter">
+            <p class="signature">Arshuuu</p>
+            <p>As this beautiful year comes to an end, I just want to remind you how precious you are to me. Your smile makes my days brighter, your presence makes everything better, and your happiness means more to me than words can explain.</p>
+            <p>You are one of the most beautiful parts of my life, and I'm so lucky to have you.</p>
+            <p>Never stop smiling, never stop shining, and always remember how special you are!</p>
+          </div>
+        </article>
+        <button class="next-button" type="button" data-next="2">One More Surprise <span aria-hidden="true">✨</span><span class="button-arrow" aria-hidden="true">→</span></button>
+      </section>
+
+      <section class="page page-three" aria-labelledby="newyear-title" aria-hidden="true">
+        <p class="eyebrow">365 new chances to shine</p>
+        <h2 id="newyear-title">Happy New Year,<br><span class="italic">Ammmuuuuu! ♥</span></h2>
+        <article class="wish-card">
+          <div class="wish-copy">
+            <p>Another year begins, and all I wish for is to see you happy, healthy, successful, and smiling throughout the year.</p>
+            <p>May this new year bring you endless happiness, beautiful memories, exciting opportunities, and everything your heart wishes for.</p>
+            <p>I hope we create countless unforgettable memories together.</p>
+            <p>No matter what this year brings, I hope you always find reasons to smile.</p>
+            <p>Here's to another year of happiness, love, laughter, and beautiful moments!</p>
+          </div>
+          <blockquote class="quote">“New year, new memories, but the same person I want beside me forever. <span aria-label="heart">♥</span>”</blockquote>
+        </article>
+        <button class="next-button" type="button" data-next="3">There's Something More... <span aria-hidden="true">💌</span><span class="button-arrow" aria-hidden="true">→</span></button>
+      </section>
+
+      <section class="page page-four" aria-labelledby="final-title" aria-hidden="true">
+        <p class="eyebrow">and one last thing...</p>
+        <article class="final-card">
+          <h2 id="final-title">One Last <span class="italic">Thing...</span></h2>
+          <div class="closing-copy">
+            <p>Thank you for being you.</p>
+            <p>Thank you for your beautiful smile, your kindness, your love, and all those little moments that make my life more beautiful.</p>
+            <p>I may not always have the perfect words to express how much you mean to me, but I hope you never doubt how special you are.</p>
+            <p>I wish to see you achieve everything you've ever dreamed of. I'll always be cheering for you.</p>
+            <p>And finally...</p>
+            <p class="emphasis">I JUST WANT YOU TO KNOW THAT...</p>
+            <strong class="love-declaration">I LOVEEE YOU SO MUCH! <span aria-hidden="true">♥</span></strong>
+            <p class="last-line">Forever grateful to have you in my life. Here's to us and all the beautiful moments waiting ahead. 💗</p>
+          </div>
+        </article>
+        <button class="replay-button" type="button" data-replay>Experience it again <span aria-hidden="true">↺</span></button>
+      </section>
+    </div>
+
+    <p class="bottom-note">made of little thoughts of you <span aria-hidden="true">✦</span></p>
+  </main>
+
+  <script>
+    (() => {
+      const scene = document.querySelector(".scene");
+      const pages = [...document.querySelectorAll(".page")];
+      const dots = [...document.querySelectorAll(".progress-dot")];
+      const audioButton = document.querySelector(".audio-toggle");
+      const audioLabel = document.querySelector(".audio-label");
+      const audioIcon = document.querySelector(".audio-icon");
+      const backgroundAudio = document.querySelector(".background-audio");
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      let currentPage = 0;
+      let stars = [];
+      let fireworks = [];
+      let animationFrame;
+
+      function showPage(index) {
+        if (!Number.isInteger(index) || index < 0 || index >= pages.length) return;
+        currentPage = index;
+        scene.dataset.page = String(index);
+        pages.forEach((page, i) => {
+          const active = i === index;
+          page.classList.toggle("active", active);
+          page.setAttribute("aria-hidden", String(!active));
+        });
+        dots.forEach((dot, i) => {
+          if (i === index) dot.setAttribute("aria-current", "step");
+          else dot.removeAttribute("aria-current");
+        });
+        if (index === 2 && !reduceMotion.matches) launchFirework();
+      }
+
+      document.querySelectorAll("[data-next]").forEach((button) => {
+        button.addEventListener("click", () => showPage(Number(button.dataset.next)));
+      });
+      dots.forEach((dot, index) => dot.addEventListener("click", () => showPage(index)));
+      document.querySelector("[data-replay]").addEventListener("click", () => showPage(0));
+
+      function updateAudioControl(isPlaying) {
+        audioButton.setAttribute("aria-pressed", String(isPlaying));
+        audioButton.setAttribute("aria-label", `${isPlaying ? "Pause" : "Play"} I Think They Call This Love`);
+        audioLabel.textContent = isPlaying ? "Pause song" : "Play song";
+        audioIcon.textContent = isPlaying ? "Ⅱ" : "♫";
+      }
+
+      audioButton.addEventListener("click", async () => {
+        if (!backgroundAudio.paused) {
+          backgroundAudio.pause();
+          return;
+        }
+        try {
+          await backgroundAudio.play();
+        } catch (error) {
+          console.error("Could not play the background song:", error);
+          audioButton.setAttribute("aria-label", "Could not play the song; try again");
+        }
+      });
+      backgroundAudio.addEventListener("play", () => updateAudioControl(true));
+      backgroundAudio.addEventListener("pause", () => updateAudioControl(false));
+
+      const starCanvas = document.querySelector(".starfield");
+      const starContext = starCanvas.getContext("2d");
+      const fireworkCanvas = document.querySelector(".fireworks");
+      const fireworkContext = fireworkCanvas.getContext("2d");
+
+      function resizeCanvases() {
+        const ratio = Math.min(window.devicePixelRatio || 1, 2);
+        for (const canvas of [starCanvas, fireworkCanvas]) {
+          const rect = canvas.getBoundingClientRect();
+          canvas.width = Math.round(rect.width * ratio);
+          canvas.height = Math.round(rect.height * ratio);
+          const context = canvas.getContext("2d");
+          context.setTransform(ratio, 0, 0, ratio, 0, 0);
+        }
+        const { width, height } = starCanvas.getBoundingClientRect();
+        stars = Array.from({ length: Math.min(75, Math.round(width * height / 11500)) }, () => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          radius: .4 + Math.random() * 1.05,
+          phase: Math.random() * Math.PI * 2,
+          speed: .5 + Math.random() * 1.2
+        }));
+      }
+
+      function launchFirework() {
+        const rect = fireworkCanvas.getBoundingClientRect();
+        const x = rect.width * (.2 + Math.random() * .6);
+        const y = rect.height * (.13 + Math.random() * .36);
+        const colors = ["255,190,220", "222,196,255", "255,224,190"];
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        const count = 34;
+        for (let i = 0; i < count; i += 1) {
+          const angle = Math.PI * 2 * i / count;
+          const speed = 1 + Math.random() * 2.1;
+          fireworks.push({
+            x, y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            life: 0,
+            maxLife: 48 + Math.random() * 30,
+            color
+          });
+        }
+      }
+
+      function draw() {
+        if (!starContext || !fireworkContext) return;
+        const { width: sw, height: sh } = starCanvas.getBoundingClientRect();
+        starContext.clearRect(0, 0, sw, sh);
+        stars.forEach((star) => {
+          star.phase += .012 * star.speed;
+          const alpha = .25 + (Math.sin(star.phase) + 1) * .28;
+          starContext.beginPath();
+          starContext.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+          starContext.fillStyle = `rgba(255, 235, 248, ${alpha})`;
+          starContext.fill();
+        });
+
+        const { width: fw, height: fh } = fireworkCanvas.getBoundingClientRect();
+        fireworkContext.clearRect(0, 0, fw, fh);
+        if (currentPage === 2 && !reduceMotion.matches) {
+          if (Math.random() < .018) launchFirework();
+          fireworks = fireworks.filter((particle) => particle.life < particle.maxLife);
+          fireworks.forEach((particle) => {
+            particle.x += particle.vx;
+            particle.y += particle.vy;
+            particle.vx *= .984;
+            particle.vy = particle.vy * .984 + .018;
+            particle.life += 1;
+            const alpha = 1 - particle.life / particle.maxLife;
+            fireworkContext.beginPath();
+            fireworkContext.arc(particle.x, particle.y, 1.4, 0, Math.PI * 2);
+            fireworkContext.fillStyle = `rgba(${particle.color}, ${alpha})`;
+            fireworkContext.shadowColor = `rgba(${particle.color}, ${alpha})`;
+            fireworkContext.shadowBlur = 10;
+            fireworkContext.fill();
+          });
+          fireworkContext.shadowBlur = 0;
+        } else if (fireworks.length) {
+          fireworks = [];
+        }
+        animationFrame = window.requestAnimationFrame(draw);
+      }
+
+      resizeCanvases();
+      if (!reduceMotion.matches) draw();
+      window.addEventListener("resize", resizeCanvases, { passive: true });
+
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && !reduceMotion.matches && !animationFrame) draw();
+        if (document.hidden && animationFrame) {
+          window.cancelAnimationFrame(animationFrame);
+          animationFrame = undefined;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
